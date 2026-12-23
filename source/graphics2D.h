@@ -5,6 +5,22 @@
 #include <3ds.h>
 #include <citro2d.h>
 
+
+typedef enum {
+    INIT_NONE,
+    INIT_CONSOLE_DEFAULT,
+    INIT_2D_3D
+} initType;
+
+typedef struct{
+    initType initScreen0;
+    initType initScreen1;
+    C3D_RenderTarget* screenRenderTargets[2];
+}GlobalContext;
+
+void init(initType typeTop, initType typeBottom);
+
+/* remove the stuff at the top later */
 typedef struct
 {
     C2D_Sprite s;
@@ -38,10 +54,11 @@ typedef struct
 } Poke;
 
 extern Poke pokes[MAX_SCREENS][MAX_POKES];
-extern int pokeCounts;
+extern int pokeCounts[MAX_SCREENS];
 
 Sprite loadSprite(int screen, char *name);
 void drawSprite(Sprite *sprite, int screen, float x, float y, float rotation);
 void resolvePokes(void);
+
 
 #endif
