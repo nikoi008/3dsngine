@@ -1,4 +1,3 @@
-
 #include <3ds.h>
 #include <stdio.h>
 #include "input.h"
@@ -63,8 +62,30 @@ void init(initType typeBottom, initType typeTop){
     romfsInit();
 
 }
+typedef struct{
+    C2D_Sprite s;
+}Sprite;
 
+Sprite loadSprite(int screen, char* name){
+    //a bit slower to do
+    C2D_SpriteSheet sheet = C2D_SpriteSheetLoad("romfs:/gfx/buildsprites.t3x");
 
+    if (!sheet)
+    {
+        svcBreak(USERBREAK_PANIC);
+    }
+
+    Sprite sprite;
+    C2D_SpriteFromSheet(&sprite.s, sheet, 0);
+    C2D_SpriteSetPos(&sprite.s, 0.0f, 0.0f);
+
+    return sprite;
+}
+
+void drawSprite(Sprite sprite, float x, float y, float rotation){
+    C2D_SpriteSetPos(&sprite.s,x,y);
+    C2D_DrawSprite(&sprite.s);
+}
 int main(int argc, char **argv)
 {
 
@@ -75,23 +96,14 @@ int main(int argc, char **argv)
     printf("\x1b[2;1HCirclePad position:");
     
     C3D_RenderTarget* top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
-    C2D_SpriteSheet sheet = C2D_SpriteSheetLoad("romfs:/gfx/buildsprites.t3x");
-
-    if (!sheet)
-    {
-        svcBreak(USERBREAK_PANIC);
-    }
-
-    C2D_Sprite brew;
-    C2D_SpriteFromSheet(&brew, sheet, 0);
-    C2D_SpriteSetPos(&brew, 0.0f, 0.0f);
+    Sprite s = loadSprite(0,"romfs:/gfx/player.t3x");
     
     while (aptMainLoop())
     {
         
         beginFrame();
         C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
-		C2D_TargetClear(top, C2D_Color32f(0.0f, 0.0f, 0.0f, 1.0f));
+		C2D_TargetClear(top, C2D_Color32f(1.0f, 0.0f, 0.0f, 1.0f));
 		C2D_SceneBegin(top);
 
         consoleClear();
@@ -100,7 +112,8 @@ int main(int argc, char **argv)
             printTextConsole("key a pressed",2,2,-1);
         }
         printTextConsole("TEST",3,2,-1);
-        C2D_DrawSprite(&brew);
+        drawSprite(s,100,100,0);
+    
         C3D_FrameEnd(0);
         gfxFlushBuffers();
 
@@ -110,4 +123,3 @@ int main(int argc, char **argv)
     gfxExit();
     return 0;
 }
-
