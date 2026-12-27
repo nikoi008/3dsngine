@@ -2,3 +2,5 @@ build/
 *.3dsx
 *.elf
 *.smdh
+.idea/misc.xml
+.vscode/c_cpp_properties.json

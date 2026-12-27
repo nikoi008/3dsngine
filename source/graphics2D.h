@@ -25,6 +25,16 @@ typedef struct
 {
     C2D_Sprite s;
 } Sprite;
+
+
+typedef struct
+{
+    C2D_SpriteSheet sheet;
+    int frames;
+}AnimatedSprite;
+
+
+
 typedef enum
 {
     SCREEN_TOP = 0,
@@ -46,7 +56,7 @@ typedef struct
     {
         struct
         {
-            C2D_Sprite *sprite;
+            C2D_Sprite sprite;
             float x, y, rotation;
         } DrawPoke;
     } data;
@@ -60,5 +70,7 @@ Sprite loadSprite(int screen, char *name);
 void drawSprite(Sprite *sprite, int screen, float x, float y, float rotation);
 void resolvePokes(void);
 
+AnimatedSprite loadAnimatedSprite(char* name, int frames);
+void drawAnimatedSprite(AnimatedSprite *animatedSprite, int screen, int frame, float x, float y, float rotation);
 
 #endif

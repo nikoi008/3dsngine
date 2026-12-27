@@ -98,9 +98,9 @@ void drawSprite(Sprite *sprite, int screen, float x, float y, float rotation)
     Poke* poke = &pokes[screen][pokeCounts[screen]];
     poke->type = POKE_SPRITE_DRAW2D;
     poke->screenToDrawOn = (Screen)screen;
-    poke->data.DrawPoke.sprite = &sprite->s;
-    C2D_SpriteSetPos(poke->data.DrawPoke.sprite, x, y);
-    C2D_SpriteSetRotationDegrees(poke->data.DrawPoke.sprite, rotation);
+    poke->data.DrawPoke.sprite = sprite->s;
+    C2D_SpriteSetPos(&poke->data.DrawPoke.sprite, x, y);
+    C2D_SpriteSetRotationDegrees(&poke->data.DrawPoke.sprite, rotation);
     pokeCounts[screen]++;
 }
 
@@ -120,11 +120,45 @@ void resolvePokes()
             switch (currentPoke.type)
             {
             case POKE_SPRITE_DRAW2D:
-                C2D_DrawSprite(currentPoke.data.DrawPoke.sprite);
+                C2D_DrawSprite(&currentPoke.data.DrawPoke.sprite);
 
                 break;
             }
         }
         pokeCounts[screen] = 0;
     }
+}
+
+
+AnimatedSprite loadAnimatedSprite(char* name, int frames){
+    AnimatedSprite animatedSprite;
+    animatedSprite.sheet = C2D_SpriteSheetLoad(name);
+    animatedSprite.frames = frames;
+
+    return animatedSprite;
+}
+
+
+void drawAnimatedSprite(AnimatedSprite *animatedSprite, int screen, int frame, float x, float y, float rotation){
+    if (screen != 0 && screen != 1)
+    {
+        svcBreak(0);
+    }
+
+
+    if (pokeCounts[screen] >= MAX_POKES)
+    {
+        svcBreak(0);
+    }
+
+    C2D_Sprite s;
+    C2D_SpriteFromSheet(&s,animatedSprite->sheet,frame);
+    
+    Poke* poke = &pokes[screen][pokeCounts[screen]];
+    poke->type = POKE_SPRITE_DRAW2D;
+    poke->screenToDrawOn = (Screen)screen;
+    poke->data.DrawPoke.sprite = s;
+    C2D_SpriteSetPos(&poke->data.DrawPoke.sprite, x, y);
+    C2D_SpriteSetRotationDegrees(&poke->data.DrawPoke.sprite, rotation);
+    pokeCounts[screen]++;
 }
