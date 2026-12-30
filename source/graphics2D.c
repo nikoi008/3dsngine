@@ -1,6 +1,7 @@
 
 #include <3ds.h>
 #include <citro2d.h>
+#include <stdlib.h>
 #include "graphics2D.h"
 
 
@@ -74,12 +75,19 @@ Sprite loadSprite(int screen, char *name)
     }
 
     Sprite sprite;
+    C2D_ImageTint tint;
+    u32 white = C2D_Color32(0xFF, 0xFF, 0xFF, 0xFF);
+    C2D_AlphaImageTint(&sprite.tint, 1.0f);
     C2D_SpriteFromSheet(&sprite.s, sheet, 0);
     C2D_SpriteSetPos(&sprite.s, 0.0f, 0.0f);
 
     return sprite;
 }
 
+
+void unloadSprite(Sprite *sprite){
+    //free(sprite->s);
+}
 void drawSprite(Sprite *sprite, int screen, float x, float y, float rotation)
 {
 
@@ -94,16 +102,22 @@ void drawSprite(Sprite *sprite, int screen, float x, float y, float rotation)
         svcBreak(0);
     }
 
+    
 
     Poke* poke = &pokes[screen][pokeCounts[screen]];
     poke->type = POKE_SPRITE_DRAW2D;
     poke->screenToDrawOn = (Screen)screen;
     poke->data.DrawPoke.sprite = sprite->s;
+    poke->data.DrawPoke.tint = sprite->tint;
     C2D_SpriteSetPos(&poke->data.DrawPoke.sprite, x, y);
     C2D_SpriteSetRotationDegrees(&poke->data.DrawPoke.sprite, rotation);
     pokeCounts[screen]++;
 }
 
+void tintSprite(Sprite* sprite, Colour tint, float strength){
+    C2D_PlainImageTint(&sprite->tint,C2D_Color32(tint.r,tint.g,tint.b,tint.a),strength);
+}
+void drawSpriteEx(Sprite* sprite, int screen, Vector2 position, float rotation);
 void resolvePokes()
 {
 
@@ -120,7 +134,8 @@ void resolvePokes()
             switch (currentPoke.type)
             {
             case POKE_SPRITE_DRAW2D:
-                C2D_DrawSprite(&currentPoke.data.DrawPoke.sprite);
+                C2D_DrawSpriteTinted(&currentPoke.data.DrawPoke.sprite,&currentPoke.data.DrawPoke.tint);
+
 
                 break;
             }
@@ -134,10 +149,15 @@ AnimatedSprite loadAnimatedSprite(char* name, int frames){
     AnimatedSprite animatedSprite;
     animatedSprite.sheet = C2D_SpriteSheetLoad(name);
     animatedSprite.frames = frames;
-
+    C2D_AlphaImageTint(&animatedSprite.tint, 1.0f);
     return animatedSprite;
 }
 
+
+
+void tintAnimatedSprite(AnimatedSprite* sprite, Colour tint, float strength){
+    C2D_PlainImageTint(&sprite->tint,C2D_Color32(tint.r,tint.g,tint.b,tint.a),strength);
+}
 
 void drawAnimatedSprite(AnimatedSprite *animatedSprite, int screen, int frame, float x, float y, float rotation){
     if (screen != 0 && screen != 1)
@@ -160,5 +180,7 @@ void drawAnimatedSprite(AnimatedSprite *animatedSprite, int screen, int frame, f
     poke->data.DrawPoke.sprite = s;
     C2D_SpriteSetPos(&poke->data.DrawPoke.sprite, x, y);
     C2D_SpriteSetRotationDegrees(&poke->data.DrawPoke.sprite, rotation);
+
+    poke->data.DrawPoke.tint = animatedSprite->tint;
     pokeCounts[screen]++;
 }

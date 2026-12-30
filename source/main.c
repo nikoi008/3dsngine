@@ -31,6 +31,7 @@ int main(int argc, char **argv)
     
     Sprite s = loadSprite(0,"romfs:/gfx/buildsprites.t3x");
     AnimatedSprite aSprite = loadAnimatedSprite("romfs:/gfx/player.t3x",10);
+    
     while (aptMainLoop())
     {
         static int x = 0;
@@ -43,10 +44,16 @@ int main(int argc, char **argv)
             printTextConsole("key a pressed",2,2,-1);
         }
         printTextConsole("TEST",3,2,-1);
+        tintAnimatedSprite(&aSprite,(Colour){0,124,100,255},0.5f);
+        drawAnimatedSprite(&aSprite,0,x % 10,40,0,30);
         drawSprite(&s,0,100,100,x++);
         for(int i = 0; i < 10; i++){
             drawAnimatedSprite(&aSprite,0,i,(40* i),100,0);
         }
+        x ++;
+
+  
+        tintSprite(&s,(Colour){100,100,x,255},0.5f);
         printf("%d",C2D_SpriteSheetCount(aSprite.sheet));
         resolvePokes();
         C3D_FrameEnd(0);

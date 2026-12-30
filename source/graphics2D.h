@@ -19,17 +19,29 @@ typedef struct{
 }GlobalContext;
 
 void init(initType typeTop, initType typeBottom);
+typedef struct{
+
+    int r;
+    int g;
+    int b;
+    int a;
+}Colour;
 
 /* remove the stuff at the top later */
 typedef struct
 {
     C2D_Sprite s;
+    C2D_ImageTint tint;
 } Sprite;
 
-
+typedef struct{
+    int x;
+    int y;
+}Vector2;
 typedef struct
 {
     C2D_SpriteSheet sheet;
+    C2D_ImageTint tint;
     int frames;
 }AnimatedSprite;
 
@@ -57,6 +69,7 @@ typedef struct
         struct
         {
             C2D_Sprite sprite;
+            C2D_ImageTint tint;
             float x, y, rotation;
         } DrawPoke;
     } data;
@@ -69,8 +82,10 @@ extern int pokeCounts[MAX_SCREENS];
 Sprite loadSprite(int screen, char *name);
 void drawSprite(Sprite *sprite, int screen, float x, float y, float rotation);
 void resolvePokes(void);
+void tintSprite(Sprite* sprite, Colour tint, float strength);
 
 AnimatedSprite loadAnimatedSprite(char* name, int frames);
+void tintAnimatedSprite(AnimatedSprite* sprite, Colour tint, float strength);
 void drawAnimatedSprite(AnimatedSprite *animatedSprite, int screen, int frame, float x, float y, float rotation);
 
 #endif
